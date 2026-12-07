@@ -1,10 +1,10 @@
-# Воспроизведение экспериментов TruFor
+# TruFor Experiment Reproduction
 
-Один запуск считает метрики на двух наборах. Сначала TruFor обрабатывает 512 подделок из CocoGlide и сравнивает результат со строкой Table 1 статьи [TruFor, CVPR 2023](https://openaccess.thecvf.com/content/CVPR2023/html/Guillaro_TruFor_Leveraging_All-Round_Clues_for_Trustworthy_Image_Forgery_Detection_and_CVPR_2023_paper.html). Затем модель обрабатывает 1 899 изображений из AIIJC 2026 / Open Images и сравнивает их с только что полученным результатом CocoGlide.
+One command runs TruFor on two datasets. First, it evaluates 512 manipulated images from CocoGlide and compares the scores with the TruFor entry in Table 1 of the [CVPR 2023 paper](https://openaccess.thecvf.com/content/CVPR2023/html/Guillaro_TruFor_Leveraging_All-Round_Clues_for_Trustworthy_Image_Forgery_Detection_and_CVPR_2023_paper.html). It then evaluates 1,899 images from AIIJC 2026 / Open Images and compares their scores with the reproduced CocoGlide scores.
 
-## 1. Установите зависимости
+## 1. Install dependencies
 
-Нужны Git, Python 3.12 и NVIDIA GPU с драйвером, поддерживающим CUDA 12.1. Результаты займут около 16 ГБ на диске. Выполняйте команды из корня репозитория.
+You need Git, Python 3.12, and an NVIDIA GPU with a driver that supports CUDA 12.1. The runs generate about 16 GB of output. Allow additional space for the downloaded assets and their extracted contents. Run these commands from the repository root.
 
 **Windows (PowerShell)**
 
@@ -23,27 +23,27 @@ python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://downl
 python -m pip install -r requirements.txt
 ```
 
-## 2. Скачайте TruFor, веса и CocoGlide
+## 2. Download TruFor, the weights, and CocoGlide
 
 ```text
 git clone https://github.com/grip-unina/TruFor.git third_party/TruFor
 git -C third_party/TruFor checkout ae54475df6f41a491d7615100feb19263dec13f7
 ```
 
-Скачайте и распакуйте официальные веса и CocoGlide в папки проекта одной командой.
+Use the following command to download and extract the official TruFor weights and the CocoGlide dataset into the project directories.
 
 - Windows — `.\.venv\Scripts\python.exe scripts/fetch_assets.py weights data`
 - Linux — `python scripts/fetch_assets.py weights data`
 
-Если у вас уже есть официальные `TruFor_weights.zip` и `CocoGlide.zip`, положите их в `downloads/` и выполните ту же команду.
+If you already have the official `TruFor_weights.zip` and `CocoGlide.zip` archives, place them in `downloads/` and run the same command.
 
-## 3. Подготовьте данные AIIJC 2026
+## 3. Prepare the AIIJC 2026 dataset
 
-В папке [AIIJC2026 на Яндекс Диске](https://disk.yandex.ru/d/F5WkLdXEW30aOA) лежат архив с папками `img` и `mask` и отдельный `train.csv`. Скачайте оба файла. Это материалы основного этапа задания «Цифровой детектив» конкурса [AI Challenge 2026](https://aiijc.com/).
+Download `img_mask.zip` and `train.csv` from the [AIIJC2026 folder on Yandex Disk](https://disk.yandex.ru/d/F5WkLdXEW30aOA). These files come from the main stage of the Digital Detective task in [AI Challenge 2026](https://aiijc.com/). The archive is about 30 GB and contains the `img` and `mask` directories.
 
-Если папка недоступна, запросите оба файла у автора репозитория. Версию CSV можно сверить по SHA-256 в [сохранённом отчёте AIIJC](reports/aiijc/report.md).
+If you cannot access the folder, ask the repository author for both files. Verify your copy of `train.csv` using the SHA-256 checksum in the [saved AIIJC report](reports/aiijc/report.md).
 
-Положите CSV и распакованные файлы в следующую структуру. Папка `AIIJC2026` может находиться в любом месте.
+Arrange the CSV and extracted directories as shown below. The `AIIJC2026` directory can be anywhere on your system.
 
 ```text
 AIIJC2026/
@@ -56,21 +56,21 @@ AIIJC2026/
                 └── mask/
 ```
 
-## 4. Запустите оба эксперимента
+## 4. Run both experiments
 
-Передайте путь к папке `AIIJC2026` из предыдущего шага.
+Pass the path to the `AIIJC2026` directory from the previous step.
 
 - Windows — `.\.venv\Scripts\python.exe scripts/run_experiment.py 'D:\Datasets\AIIJC2026'`
 - Linux — `python scripts/run_experiment.py /path/to/AIIJC2026`
 
-## Результаты для сверки
+## Expected results
 
-| Набор | Изображений | F1-best | F1@0.5 | Отчёт после запуска |
+| Dataset | Images | F1-best | F1@0.5 | Generated report |
 | --- | ---: | ---: | ---: | --- |
-| CocoGlide, Table 1 статьи | 512 | 0.720 | 0.523 | |
-| CocoGlide, воспроизведение | 512 | 0.719951 | 0.522640 | `results/table1_baseline/report.md` |
-| AIIJC 2026 / Open Images | 1 899 | 0.582394 | 0.491666 | `results/aiijc_openimages/report.md` |
+| CocoGlide, published Table 1 | 512 | 0.720 | 0.523 | |
+| CocoGlide, reproduced | 512 | 0.719951 | 0.522640 | `results/table1_baseline/report.md` |
+| AIIJC 2026 / Open Images | 1,899 | 0.582394 | 0.491666 | `results/aiijc_openimages/report.md` |
 
-Используются официальные веса TruFor, исходное разрешение изображений и метрики авторов. F1-best и F1@0.5 усредняются по изображениям. Для F1-best порог подбирается для каждого изображения. На CocoGlide F1@0.5 определена для 511 из 512 изображений. Отчёт AIIJC также показывает разбивку по методам редактирования.
+Both runs use the official TruFor weights, native image resolutions, and the authors' metrics. The reported F1-best and F1@0.5 scores are means over images with valid scores for each metric. F1-best selects the threshold separately for each image. On CocoGlide, F1@0.5 is defined for 511 of the 512 images. The AIIJC report also breaks down the results by editing method.
 
-Сохранённые результаты доступны в [таблице CocoGlide](reports/baseline/metrics/paper_comparison.csv) и [таблице AIIJC](reports/aiijc/dataset_comparison.csv).
+Saved results are available in the [CocoGlide comparison table](reports/baseline/metrics/paper_comparison.csv) and the [AIIJC comparison table](reports/aiijc/dataset_comparison.csv).
