@@ -8,5 +8,13 @@ weights/
 downloads/
 results/
 tmp/
-reports/
+reports/*
+!reports/baseline/
+reports/baseline/*
+!reports/baseline/metrics/
+reports/baseline/metrics/*
+!reports/baseline/metrics/paper_comparison.csv
+!reports/aiijc/
 docs/
+CHAT_HISTORY.md
+TRUFOR_REPRODUCTION_PLAN.md

@@ -1,0 +1,4 @@
+dataset,metric,paper,reproduction,absolute_delta,n_valid,n_requested,scope
+CocoGlide,f1_best,0.72,0.7199512387521168,4.8761247883222225e-05,512,512,full benchmark
+CocoGlide,f1_fixed,0.523,0.5226404295166757,0.00035957048332435626,511,512,full benchmark
+CocoGlide,pixel_auc,,0.8823232256324121,,506,512,full benchmark

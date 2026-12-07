@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,11 +14,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 
 class PipelineTests(unittest.TestCase):
+    def test_reproduction_command_reports_missing_aiijc_metadata(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/run_experiment.py"
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, str(script), directory],
+                cwd=directory, capture_output=True, text=True,
+            )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("train.csv", result.stderr)
+
     def test_pipeline_module_exists(self):
         self.assertIsNotNone(importlib.util.find_spec("experiment"))
 
     def test_cli_has_only_baseline(self):
-        import subprocess
         script = Path(__file__).resolve().parents[1] / "scripts/experiment.py"
         result = subprocess.run([sys.executable, str(script), "run", "--help"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
